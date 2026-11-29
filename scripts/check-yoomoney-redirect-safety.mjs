@@ -43,12 +43,16 @@ const checks = [
   ["reject unsupported payment types", safeYooMoneyPaymentUrl(buildUrl({ paymentType: "SB" }), order, "SB") === null],
   ["reject mismatched order labels", safeYooMoneyPaymentUrl(buildUrl({ label: "pd_00000000000000000000000000000000" }), order, "AC") === null],
   ["reject mismatched amounts", safeYooMoneyPaymentUrl(buildUrl({ sum: "99.00" }), order, "AC") === null],
+  ["reject non-canonical amount notation", safeYooMoneyPaymentUrl(buildUrl({ sum: "1e2" }), order, "AC") === null],
+  ["reject missing receiver", safeYooMoneyPaymentUrl(buildUrl({ receiver: "" }), order, "AC") === null],
+  ["reject duplicate order labels", safeYooMoneyPaymentUrl(buildUrl() + "&label=" + order.label, order, "AC") === null],
   ["reject external success redirects", safeYooMoneyPaymentUrl(buildUrl({ successURL: "https://evil.example/return" }), order, "AC") === null],
   ["reject non-HTTPS success redirects", safeYooMoneyPaymentUrl(buildUrl({ successURL: "http://musicdom.github.io/return" }), order, "AC") === null],
   ["reject malformed order labels", safeYooMoneyPaymentUrl(buildUrl(), { ...order, label: "not-an-order" }, "AC") === null],
   ["reject invalid order amounts", safeYooMoneyPaymentUrl(buildUrl(), { ...order, amount: 0 }, "AC") === null],
   ["reject missing payment URLs", safeYooMoneyPaymentUrl("", order, "AC") === null],
-  ["reject invalid payment URL types", safeYooMoneyPaymentUrl({ href: buildUrl() }, order, "AC") === null]
+  ["reject invalid payment URL types", safeYooMoneyPaymentUrl({ href: buildUrl() }, order, "AC") === null],
+  ["fall back to a valid wallet URL when card URL is unsafe", safeYooMoneyPaymentUrl("https://evil.example/", order, "AC") === null && safeYooMoneyPaymentUrl(buildUrl({ paymentType: "PC" }), order, "PC") !== null]
 ];
 
 for (const [name, passed] of checks) {
