@@ -902,11 +902,11 @@ function safeYooMoneyPaymentUrl(value,order,paymentType){
   const url=new URL(value.trim());
   if(url.protocol!=='https:'||url.hostname!=='yoomoney.ru'||url.port||url.username||url.password||url.pathname!=='/quickpay/confirm.xml')return null;
   const params=url.searchParams;
+  const required=['receiver','quickpay-form','paymentType','sum','label','successURL'];
+  if(required.some(key=>params.getAll(key).length!==1))return null;
   if(params.get('quickpay-form')!=='button'||params.get('paymentType')!==paymentType||!['PC','AC'].includes(paymentType)||params.get('label')!==order.label)return null;
-  if(params.get('receiver')?.trim()==='')return null;
-  const sum=Number(params.get('sum'));
-  if(!Number.isFinite(sum)||Math.abs(sum-amount)>0.009)return null;
-  const successUrl=new URL(params.get('successURL')||'');
+  if(!params.get('receiver')?.trim()||params.get('sum')!==amount.toFixed(2))return null;
+  const successUrl=new URL(params.get('successURL'));
   if(successUrl.protocol!=='https:'||successUrl.username||successUrl.password||successUrl.origin!==window.location.origin)return null;
   return url.href;
  }catch{return null;}
