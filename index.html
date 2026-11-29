@@ -894,6 +894,24 @@ document.getElementById('verifyStarterChannel')?.addEventListener('click',async(
  }catch(error){message.textContent=error.message;button.disabled=false;}
 });
 
+function safeYooMoneyPaymentUrl(value,order,paymentType){
+ if(typeof value!=='string'||!value.trim()||!order||typeof order.label!=='string'||!/^pd_[a-f0-9]{32}$/i.test(order.label))return null;
+ const amount=Number(order.amount);
+ if(!Number.isFinite(amount)||amount<=0)return null;
+ try{
+  const url=new URL(value.trim());
+  if(url.protocol!=='https:'||url.hostname!=='yoomoney.ru'||url.port||url.username||url.password||url.pathname!=='/quickpay/confirm.xml')return null;
+  const params=url.searchParams;
+  const required=['receiver','quickpay-form','paymentType','sum','label','successURL'];
+  if(required.some(key=>params.getAll(key).length!==1))return null;
+  if(params.get('quickpay-form')!=='button'||params.get('paymentType')!==paymentType||!['PC','AC'].includes(paymentType)||params.get('label')!==order.label)return null;
+  if(!/^\d+$/.test(params.get('receiver')||'')||params.get('sum')!==amount.toFixed(2))return null;
+  const successUrl=new URL(params.get('successURL'));
+  if(successUrl.protocol!=='https:'||successUrl.username||successUrl.password||successUrl.origin!==window.location.origin)return null;
+  return url.href;
+ }catch{return null;}
+}
+
 async function createShopOrder(sku, button){
  const result=document.getElementById('shopPaymentResult');
  const buttons=[...document.querySelectorAll('[data-buy-sku]')];
@@ -915,8 +933,8 @@ async function createShopOrder(sku, button){
    };
    throw new Error(messages[data.error]||data.error||'Не удалось создать заказ. Попробуйте ещё раз.');
   }
-  const paymentUrl=data.paymentUrls?.card||data.paymentUrls?.wallet;
-  if(!paymentUrl)throw new Error('Заказ создан, но сервер не вернул ссылку YooMoney. Обратитесь в поддержку.');
+  const paymentUrl=safeYooMoneyPaymentUrl(data.paymentUrls?.card,data.order,'AC')||safeYooMoneyPaymentUrl(data.paymentUrls?.wallet,data.order,'PC');
+  if(!paymentUrl)throw new Error('Сервер вернул некорректную ссылку YooMoney. Оплата не открыта; обратитесь в поддержку.');
   result.textContent='Заказ создан · '+data.order.amount+' ₽. Открываем защищённую страницу YooMoney…';
   window.location.assign(paymentUrl);
  }catch(error){
