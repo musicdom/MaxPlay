@@ -905,7 +905,7 @@ function safeYooMoneyPaymentUrl(value,order,paymentType){
   const required=['receiver','quickpay-form','paymentType','sum','label','successURL'];
   if(required.some(key=>params.getAll(key).length!==1))return null;
   if(params.get('quickpay-form')!=='button'||params.get('paymentType')!==paymentType||!['PC','AC'].includes(paymentType)||params.get('label')!==order.label)return null;
-  if(!/^\\d+$/.test(params.get('receiver')||'')||params.get('sum')!==amount.toFixed(2))return null;
+  if(!/^\d+$/.test(params.get('receiver')||'')||params.get('sum')!==amount.toFixed(2))return null;
   const successUrl=new URL(params.get('successURL'));
   if(successUrl.protocol!=='https:'||successUrl.username||successUrl.password||successUrl.origin!==window.location.origin)return null;
   return url.href;
