@@ -44,6 +44,7 @@ const checks = [
   ["reject mismatched amounts", safeYooMoneyPaymentUrl(buildUrl({ sum: "99.00" }), order, "AC") === null],
   ["reject non-canonical amount notation", safeYooMoneyPaymentUrl(buildUrl({ sum: "1e2" }), order, "AC") === null],
   ["reject missing receiver", safeYooMoneyPaymentUrl(buildUrl({ receiver: "" }), order, "AC") === null],
+  ["reject non-numeric receiver identifiers", safeYooMoneyPaymentUrl(buildUrl({ receiver: "wallet-example" }), order, "AC") === null],
   ["reject duplicate order labels", safeYooMoneyPaymentUrl(buildUrl() + "&label=" + order.label, order, "AC") === null],
   ["reject external success redirects", safeYooMoneyPaymentUrl(buildUrl({ successURL: "https://evil.example/return" }), order, "AC") === null],
   ["reject non-HTTPS success redirects", safeYooMoneyPaymentUrl(buildUrl({ successURL: "http://musicdom.github.io/return" }), order, "AC") === null],
