@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
@@ -52,7 +51,7 @@ const checks = [
   ["reject invalid order amounts", safeYooMoneyPaymentUrl(buildUrl(), { ...order, amount: 0 }, "AC") === null],
   ["reject missing payment URLs", safeYooMoneyPaymentUrl("", order, "AC") === null],
   ["reject invalid payment URL types", safeYooMoneyPaymentUrl({ href: buildUrl() }, order, "AC") === null],
-  ["fall back to a valid wallet URL when card URL is unsafe", safeYooMoneyPaymentUrl("https://evil.example/", order, "AC") === null && safeYooMoneyPaymentUrl(buildUrl({ paymentType: "PC" }), order, "PC") !== null]
+  ["fall back to a valid wallet URL when card URL is unsafe", (safeYooMoneyPaymentUrl("https://evil.example/", order, "AC") || safeYooMoneyPaymentUrl(buildUrl({ paymentType: "PC" }), order, "PC")) === buildUrl({ paymentType: "PC" })]
 ];
 
 for (const [name, passed] of checks) {
