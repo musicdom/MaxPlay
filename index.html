@@ -766,9 +766,34 @@ setInterval(()=>{
  });
  if(refresh)loadGiftData().catch(()=>{});
 },1000);
+async function refreshGiftDataAfterMutation(){
+ try{
+  if(await loadGiftData())return true;
+ }catch(error){
+  console.warn('[gift list refresh]',error);
+ }
+ window.alert('Действие выполнено, но список подарков не удалось обновить. Обновите экран.');
+ return false;
+}
 async function giftAction(path,giftId,extra={}){
- try{const response=await fetch(window.PODARIS_API_URL(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.podarisInitData,giftId,...extra})});const data=await response.json();if(!response.ok)throw new Error(data.error==='gift_expired'?'Ссылка на подарок недоступна.':data.error||'Не удалось выполнить действие');await loadGiftData();if(path==='/api/gifts/claim'){activeGiftFilter='mine';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='mine'));renderGiftCards();}return data;}
- catch(error){window.alert(error.message);await loadGiftData().catch(()=>{});if(activeGiftFilter==='incoming')renderGiftCards();return null;}
+ let data;
+ try{
+  const response=await fetch(window.PODARIS_API_URL(path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.podarisInitData,giftId,...extra})});
+  data=await response.json().catch(()=>({}));
+  if(!response.ok||data.ok!==true)throw new Error(data.error==='gift_expired'?'Ссылка на подарок недоступна.':data.error||'Не удалось выполнить действие');
+ }catch(error){
+  window.alert(error.message||'Не удалось выполнить действие');
+  await loadGiftData().catch(()=>{});
+  if(activeGiftFilter==='incoming')renderGiftCards();
+  return null;
+ }
+ await refreshGiftDataAfterMutation();
+ if(path==='/api/gifts/claim'){
+  activeGiftFilter='mine';
+  document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='mine'));
+  renderGiftCards();
+ }
+ return data;
 }
 function showGiftShareDialog(link){
  const message='Вам отправили подарок в ЛовиДай 🎁 Откройте ссылку, чтобы забрать его. Подарок можно получить только один раз: '+link;
@@ -814,10 +839,10 @@ function shareGift(giftId){
  document.body.append(backdrop);
 }
 async function loadGiftData(){
- if(!window.podarisInitData||!window.PODARIS_API_BASE)return;
+ if(!window.podarisInitData||!window.PODARIS_API_BASE)return false;
  const base=String(window.PODARIS_API_BASE).replace(/\/+$/,'');
  const response=await fetch(window.PODARIS_API_URL('/api/gifts/list'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.podarisInitData})});
- const data=await response.json();if(!response.ok||!data.ok)return;
+ const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)return false;
  currentGiftData=data.gifts||{received:[],sent:[],history:[]};
  currentFullyAuthorized=Boolean(data.fullyAuthorized);
  currentGiftCredits=Number(data.giftCredits||0);
@@ -837,6 +862,7 @@ async function loadGiftData(){
  if(createButton)createButton.textContent=data.fullyAuthorized?'Создать и отправить · '+currentGiftCredits:'Сначала авторизуйтесь';
  renderGiftCards();
  await loadStarterMilestones();
+ return true;
 }
 
 let starterMilestonesLoading = false;
@@ -1001,12 +1027,12 @@ document.getElementById('giftCreateForm')?.addEventListener('submit',async event
    method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({initData:window.podarisInitData,recipientId:document.getElementById('giftRecipient').value.trim(),giftType:document.getElementById('giftType').value,message:document.getElementById('giftMessage').value,revealDelaySeconds:Number(document.getElementById('giftDelay').value)*3600})
   });
-  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось создать подарок');
+  const data=await response.json().catch(()=>({}));if(!response.ok||data.ok!==true)throw new Error(data.error||'Не удалось создать подарок');
   const link=safeGiftShareUrl(data.gift.shareUrl,data.gift.id);if(!link)throw new Error('Сервер вернул некорректную ссылку на подарок');
   const box=document.getElementById('giftCreatedResult');box.innerHTML='<div class="gift-card-timer">Подарок создан. Отправьте ссылку получателю в MAX:</div>';
   const a=document.createElement('a');a.className='gift-share-link';a.href=link;a.textContent=link;a.target='_blank';a.rel='noopener noreferrer';box.append(a);
   const copy=document.createElement('button');copy.type='button';copy.className='gift-action secondary';copy.textContent='Скопировать ссылку';copy.addEventListener('click',()=>navigator.clipboard?.writeText(link).then(()=>copy.textContent='Скопировано'));box.append(copy);
-  await loadGiftData();submit.textContent='Создано';
+  await refreshGiftDataAfterMutation();submit.textContent='Создано';
  }catch(err){error.textContent=err.message;submit.disabled=false;}
 });
 
