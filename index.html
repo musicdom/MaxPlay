@@ -689,9 +689,12 @@ function renderGiftCards(){
    info.append(title,meta);row.append(flow,info);
    row.addEventListener('click',event=>{if(!event.target.closest('button'))openGiftDetails(gift,'sent');});
    if(gift.status==='sent'&&gift.shareUrl){
-    const copy=document.createElement('button');copy.type='button';copy.className='gift-flow-copy';copy.textContent='Ссылка';
-    copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(gift.shareUrl);copy.textContent='Скопировано';}catch{copy.textContent='Не удалось';}});
-    row.append(copy);
+    const safeLink=safeGiftShareUrl(gift.shareUrl,gift.id);
+    if(safeLink){
+     const copy=document.createElement('button');copy.type='button';copy.className='gift-flow-copy';copy.textContent='Ссылка';
+     copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(safeLink);copy.textContent='Скопировано';}catch{copy.textContent='Не удалось';}});
+     row.append(copy);
+    }
    }
    list.append(row);
   });
@@ -795,8 +798,10 @@ async function giftAction(path,giftId,extra={}){
  }
  return data;
 }
-function showGiftShareDialog(link){
- const message='Вам отправили подарок в ЛовиДай 🎁 Откройте ссылку, чтобы забрать его. Подарок можно получить только один раз: '+link;
+function showGiftShareDialog(link,giftId){
+ const safeLink=safeGiftShareUrl(link,giftId);
+ if(!safeLink){window.alert('Не удалось подготовить безопасную ссылку на подарок.');return;}
+ const message='Вам отправили подарок в ЛовиДай 🎁 Откройте ссылку, чтобы забрать его. Подарок можно получить только один раз: '+safeLink;
  const shareUrl='https://max.ru/:share?text='+encodeURIComponent(message);
  const backdrop=document.createElement('div');
  backdrop.style.cssText='position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;background:#17172b88';
@@ -807,7 +812,7 @@ function showGiftShareDialog(link){
  const send=document.createElement('button');send.textContent='Выбрать друга в MAX';send.style.cssText='width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(105deg,#471aff,#9500ff);color:white;font-weight:800';
  send.addEventListener('click',()=>{if(window.WebApp&&typeof window.WebApp.openMaxLink==='function')window.WebApp.openMaxLink(shareUrl);else window.location.assign(shareUrl);backdrop.remove();});
  const copy=document.createElement('button');copy.textContent='Скопировать ссылку';copy.style.cssText='width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#f0efff;color:#5634f5;font-weight:800';
- copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Ссылка скопирована';}catch{copy.textContent=link;}});
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(safeLink);copy.textContent='Ссылка скопирована';}catch{copy.textContent=safeLink;}});
  const cancel=document.createElement('button');cancel.textContent='Закрыть';cancel.style.cssText='width:100%;margin-top:8px;padding:10px;border:0;background:transparent;color:#8588a1';
  cancel.addEventListener('click',()=>backdrop.remove());
  panel.append(title,description,send,copy,cancel);backdrop.append(panel);backdrop.addEventListener('click',event=>{if(event.target===backdrop)backdrop.remove();});document.body.append(backdrop);
@@ -830,8 +835,9 @@ function shareGift(giftId){
   send.disabled=true;send.textContent='Готовим передачу…';error.textContent='';
   const data=await giftAction('/api/gifts/forward',giftId,{shareLink:true,revealDelaySeconds:hours*3600});
   const link=data?.gift?.shareUrl;
-  if(link){backdrop.remove();showGiftShareDialog(link);}
-  else{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось передать подарок. Попробуйте ещё раз.';}
+  const safeLink=link?safeGiftShareUrl(link,giftId):null;
+  if(safeLink){backdrop.remove();showGiftShareDialog(safeLink,giftId);}
+  else{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось подготовить безопасную ссылку. Попробуйте ещё раз.';}
  });
  cancel.addEventListener('click',()=>backdrop.remove());
  panel.append(title,label,input,help,send,error,cancel);backdrop.append(panel);
