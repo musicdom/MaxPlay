@@ -82,8 +82,8 @@ if (/navigator\.clipboard\.writeText\(gift\.shareUrl\)|showGiftShareDialog\(link
 }
 
 
-if (!/else if\\(data\\)\\{[\\s\\S]*?Не повторяйте передачу/.test(forwarding)
-  || !/else\\{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось передать подарок/.test(forwarding)) {
+if (!/else if\(data\)\{[\s\S]*?Не повторяйте передачу/.test(forwarding)
+  || !/else\{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось передать подарок/.test(forwarding)) {
   throw new Error("A completed forward without a usable link must not invite the user to retry and risk a duplicate transfer");
 }
 
