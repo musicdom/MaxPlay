@@ -37,3 +37,48 @@ for (const [name, passed] of checks) {
 const failed = checks.filter(([, passed]) => !passed);
 if (failed.length) process.exitCode = 1;
 else console.log("Gift share URL safety checks passed.");
+
+
+function section(startMarker, endMarker, label) {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker, start + startMarker.length);
+  if (start < 0 || end < 0) throw new Error("Could not locate " + label);
+  return html.slice(start, end);
+}
+
+const sentGiftCopy = section(
+  "if(gift.status==='sent'&&gift.shareUrl){",
+  "list.append(row);",
+  "sent gift copy action"
+);
+if (!/safeGiftShareUrl\(gift\.shareUrl,gift\.id\)/.test(sentGiftCopy)
+  || !/navigator\.clipboard\.writeText\(safeLink\)/.test(sentGiftCopy)) {
+  throw new Error("Sent-gift copy actions must use a validated same-origin share URL");
+}
+
+const shareDialog = section(
+  "function showGiftShareDialog(link,giftId){",
+  "function shareGift(giftId){",
+  "gift share dialog"
+);
+if (!/safeGiftShareUrl\(link,giftId\)/.test(shareDialog)
+  || !/\+safeLink/.test(shareDialog)
+  || !/navigator\.clipboard\.writeText\(safeLink\)/.test(shareDialog)) {
+  throw new Error("Gift share dialog must validate and reuse the safe link for MAX sharing and clipboard copy");
+}
+
+const forwarding = section(
+  "const link=data?.gift?.shareUrl;",
+  "else{send.disabled=false;send.textContent='Создать ссылку для передачи';",
+  "gift forwarding action"
+);
+if (!/safeGiftShareUrl\(link,giftId\)/.test(forwarding)
+  || !/showGiftShareDialog\(safeLink,giftId\)/.test(forwarding)) {
+  throw new Error("Forwarded gifts must pass a validated link and gift ID to the share dialog");
+}
+
+if (/navigator\.clipboard\.writeText\(gift\.shareUrl\)|showGiftShareDialog\(link\)/.test(html)) {
+  throw new Error("A raw server-provided gift share URL is still used by a sharing sink");
+}
+
+console.log("All gift share and copy paths use validated same-origin URLs.");
