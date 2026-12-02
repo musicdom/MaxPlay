@@ -837,7 +837,11 @@ function shareGift(giftId){
   const link=data?.gift?.shareUrl;
   const safeLink=link?safeGiftShareUrl(link,giftId):null;
   if(safeLink){backdrop.remove();showGiftShareDialog(safeLink,giftId);}
-  else{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось подготовить безопасную ссылку. Попробуйте ещё раз.';}
+  else if(data){
+   send.disabled=true;send.textContent='Передача выполнена';
+   error.textContent='Подарок передан, но ссылку не удалось подготовить. Не повторяйте передачу; обновите список или обратитесь в поддержку.';
+  }
+  else{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось передать подарок. Попробуйте ещё раз.';}
  });
  cancel.addEventListener('click',()=>backdrop.remove());
  panel.append(title,label,input,help,send,error,cancel);backdrop.append(panel);
