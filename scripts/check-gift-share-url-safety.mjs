@@ -69,7 +69,7 @@ if (!/safeGiftShareUrl\(link,giftId\)/.test(shareDialog)
 
 const forwarding = section(
   "const link=data?.gift?.shareUrl;",
-  "else{send.disabled=false;send.textContent='Создать ссылку для передачи';",
+  "  });",
   "gift forwarding action"
 );
 if (!/safeGiftShareUrl\(link,giftId\)/.test(forwarding)
