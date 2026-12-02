@@ -81,4 +81,10 @@ if (/navigator\.clipboard\.writeText\(gift\.shareUrl\)|showGiftShareDialog\(link
   throw new Error("A raw server-provided gift share URL is still used by a sharing sink");
 }
 
+
+if (!/else if\\(data\\)\\{[\\s\\S]*?Не повторяйте передачу/.test(forwarding)
+  || !/else\\{send.disabled=false;send.textContent='Создать ссылку для передачи';error.textContent='Не удалось передать подарок/.test(forwarding)) {
+  throw new Error("A completed forward without a usable link must not invite the user to retry and risk a duplicate transfer");
+}
+
 console.log("All gift share and copy paths use validated same-origin URLs.");
