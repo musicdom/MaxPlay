@@ -2,7 +2,25 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { handler } = require("../handler.cjs");
+const Module = require("node:module");
+const originalLoad = Module._load;
+
+// The tested routes are deliberately dependency-free. Stub Redis so this
+// regression test can execute in CI without installing production packages.
+Module._load = function (request, parent, isMain) {
+  if (request === "redis") {
+    return { createClient() { throw new Error("Redis must not be used by this test"); } };
+  }
+  return originalLoad.call(this, request, parent, isMain);
+};
+
+let handler;
+try {
+  ({ handler } = require("../handler.cjs"));
+} finally {
+  Module._load = originalLoad;
+}
+
 process.env.ALLOWED_ORIGIN = "https://musicdom.github.io";
 
 const expected = {
