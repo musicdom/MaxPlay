@@ -33,15 +33,16 @@ const expected = {
   "Access-Control-Allow-Origin": "https://musicdom.github.io"
 };
 
-for (const event of [
-  { httpMethod: "OPTIONS", path: "/api/config" },
-  { httpMethod: "GET", path: "/api/config" }
+for (const { event, expectedStatus } of [
+  { event: { httpMethod: "OPTIONS", path: "/api/config" }, expectedStatus: 204 },
+  { event: { httpMethod: "GET", path: "/api/config" }, expectedStatus: 200 },
+  { event: { httpMethod: "GET", path: "/api/route-that-does-not-exist" }, expectedStatus: 404 }
 ]) {
   const result = await handler(event);
-  assert.equal(result.statusCode, event.httpMethod === "OPTIONS" ? 204 : 200);
+  assert.equal(result.statusCode, expectedStatus);
   for (const [name, value] of Object.entries(expected)) {
     assert.equal(result.headers[name], value, event.httpMethod + " response must include " + name);
   }
   assert.equal(result.headers["Content-Type"], "application/json; charset=utf-8");
 }
-console.log("Runtime API security header checks passed for OPTIONS and GET /api/config");
+console.log("Runtime API security header checks passed for OPTIONS, GET /api/config, and GET 404");
