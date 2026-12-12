@@ -36,7 +36,8 @@ const expected = {
 for (const { event, expectedStatus } of [
   { event: { httpMethod: "OPTIONS", path: "/api/config" }, expectedStatus: 204 },
   { event: { httpMethod: "GET", path: "/api/config" }, expectedStatus: 200 },
-  { event: { httpMethod: "GET", path: "/api/route-that-does-not-exist" }, expectedStatus: 404 }
+  { event: { httpMethod: "GET", path: "/api/route-that-does-not-exist" }, expectedStatus: 404 },
+  { event: { httpMethod: "POST", path: "/api/consent/status", body: "{invalid-json" }, expectedStatus: 400 }
 ]) {
   const result = await handler(event);
   assert.equal(result.statusCode, expectedStatus);
@@ -45,4 +46,4 @@ for (const { event, expectedStatus } of [
   }
   assert.equal(result.headers["Content-Type"], "application/json; charset=utf-8");
 }
-console.log("Runtime API security header checks passed for OPTIONS, GET /api/config, and GET 404");
+console.log("Runtime API security header checks passed for OPTIONS, GET 200, GET 404, and POST 400");
