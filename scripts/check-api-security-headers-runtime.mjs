@@ -37,7 +37,8 @@ for (const { event, expectedStatus } of [
   { event: { httpMethod: "OPTIONS", path: "/api/config" }, expectedStatus: 204 },
   { event: { httpMethod: "GET", path: "/api/config" }, expectedStatus: 200 },
   { event: { httpMethod: "GET", path: "/api/route-that-does-not-exist" }, expectedStatus: 404 },
-  { event: { httpMethod: "POST", path: "/api/consent/status", body: "{invalid-json" }, expectedStatus: 400 }
+  // Empty form data has no fields, so parseBody correctly rejects it as malformed input.
+  { event: { httpMethod: "POST", path: "/api/consent/status", body: "&&" }, expectedStatus: 400 }
 ]) {
   const result = await handler(event);
   assert.equal(result.statusCode, expectedStatus);
