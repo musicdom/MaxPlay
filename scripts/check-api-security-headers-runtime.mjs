@@ -30,7 +30,9 @@ const expected = {
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "https://musicdom.github.io"
+  "Access-Control-Allow-Origin": "https://musicdom.github.io",
+  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type"
 };
 
 for (const { event, expectedStatus } of [
