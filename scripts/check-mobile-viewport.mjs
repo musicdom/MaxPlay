@@ -13,14 +13,25 @@ if (!/viewport-fit=cover/.test(viewport)) {
 }
 
 const bottomNavRule = html.match(/\.bottom-nav\{[^}]*\}/)?.[0] || "";
-if (!/height:calc\([^}]*env\(safe-area-inset-bottom\)/.test(bottomNavRule)) {
+const navHeight = bottomNavRule.match(/height:calc\((\d+)px\s*\+\s*env\(safe-area-inset-bottom\)\)/);
+if (!navHeight) {
   throw new Error("The fixed bottom navigation must include the device bottom safe area in its height");
 }
+
 if (!/padding:[^;}]*calc\([^;}]*env\(safe-area-inset-bottom\)/.test(bottomNavRule)) {
   throw new Error("The bottom navigation content must be padded above the device home indicator");
 }
-if (!appRules.some((rule) => /padding-bottom:calc\([^}]*env\(safe-area-inset-bottom\)/.test(rule))) {
+
+const appContentRule = [...appRules].reverse().find((rule) => /padding-bottom:calc\(\d+px\s*\+\s*env\(safe-area-inset-bottom\)\)/.test(rule));
+const appPadding = appContentRule?.match(/padding-bottom:calc\((\d+)px\s*\+\s*env\(safe-area-inset-bottom\)\)/);
+if (!appPadding) {
   throw new Error("The app content must reserve space for the bottom navigation and device safe area");
 }
 
-console.log("Mobile viewport and bottom navigation safe-area layout OK");
+const navHeightPx = Number(navHeight[1]);
+const appPaddingPx = Number(appPadding[1]);
+if (appPaddingPx < navHeightPx + 20) {
+  throw new Error(`The app content padding ( ${appPaddingPx}px ) must exceed the fixed navigation height ( ${navHeightPx}px ) by at least 20px`);
+}
+
+console.log("Mobile viewport and bottom navigation safe-area clearance OK");
