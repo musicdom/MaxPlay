@@ -1348,7 +1348,7 @@ async function claimGiftFromLaunchLink(apiBase,initData){
 
   const overlay = document.createElement("div");
   overlay.className = "consent-backdrop";
-  overlay.innerHTML = '<div class="consent-panel" role="dialog" aria-modal="true" aria-labelledby="consentTitle"><div class="consent-mark">✳</div><h2 id="consentTitle">Проверяем доступ</h2><p id="consentIntro">Подключаемся к ЛовиДай и проверяем статус вашего согласия.</p><div id="consentBody" class="consent-loading">Пожалуйста, подождите…</div></div>';
+  overlay.innerHTML = '<div class="consent-panel" role="dialog" aria-modal="true" aria-labelledby="consentTitle"><div class="consent-mark">✳</div><h2 id="consentTitle">Проверяем доступ</h2><p id="consentIntro">Подключаемся к ЛовиДай и проверяем статус вашего согласия.</p><div id="consentBody" class="consent-loading" aria-live="polite" aria-atomic="true">Пожалуйста, подождите…</div></div>';
   document.body.appendChild(overlay);
 
   function showError(message){

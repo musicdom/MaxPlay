@@ -17,7 +17,8 @@ const checks = [
   ["Open links with noopener and noreferrer", block.includes('link.rel = "noopener noreferrer"')],
   ["Build consent content with replaceChildren", block.includes("consentBody.replaceChildren(")],
   ["Avoid HTML string injection in the consent block", !block.includes("innerHTML")],
-  ["Use textContent for document action labels", block.includes('action.textContent = "Открыть ↗"')]
+  ["Use textContent for document action labels", block.includes('action.textContent = "Открыть ↗"')],
+  ["Announce startup and retry errors to assistive technology", html.includes('id="consentBody" class="consent-loading" aria-live="polite" aria-atomic="true"')]
 ];
 
 const failed = checks.filter(([, passed]) => !passed);
